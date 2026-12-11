@@ -148,6 +148,9 @@ Two-task pattern for `--check` compatibility:
 **ansible/ must be ignored in .stowrc**
 Add `--ignore=^ansible$` to `.stowrc` to prevent stow from symlinking `ansible/` into `~/.config/`.
 
+**git post-merge hook reruns Ansible**
+The `post-merge` hook runs `site.yml --limit <host> --tags shell,stow,install` after every merge or pull. A failing task shows only in that merge output, and the merge itself still succeeds. To see the failure, rerun the same command from `ansible/` and read the `fatal`/`failed` lines. Typical cause: a brew formula that moved or was renamed (for example a tap formula that now lives in homebrew-core); fix the name in `group_vars/all/main.yml` and drop the tap if nothing else uses it.
+
 **Orphan taps cause brew link failures**
 Taps present on the machine but not in `brew_taps` trigger Homebrew's "untrusted taps" warning, which causes `brew link` to fail for unrelated packages. All homebrew install tasks set `HOMEBREW_NO_REQUIRE_TAP_TRUST: "1"` as an env var as a blanket guard. To audit and clean up orphan taps:
 ```bash
